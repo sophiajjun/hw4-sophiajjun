@@ -183,13 +183,35 @@ class Library:
         '''
 
         # TODO: Implement return logic following the instructions
-        # ==============================
-        # YOUR CODE STARTS HERE
-        # ==============================
-        pass
-        # ==============================
-        # YOUR CODE ENDS HERE
-        # ==============================
+        # check to make sure patron exists
+        patron = None
+        for p in self.patrons:
+            if p.patron_id == patron_id:
+                patron = p
+                break
+
+        # check to make sure book exists
+        book = None
+        for b in self.books:
+            if b.book_id == book_id:
+                book = b
+                break
+
+        if patron is None or book is None:
+            self.transaction_log.append(patron_id, book_id, "return", False)
+            return False
+        
+        if (not book.is_checked_out) or (book not in patron.checked_out_books):
+            self.transaction_log.append(patron_id, book_id, "return", False)
+            return False
+        
+        patron.checked_out_books.remove(book)
+        book.is_checked_out = False
+
+        self.transaction_log.append(patron_id, book_id, "return", True)
+        return True
+
+        
 
     def count_successful_checkouts(self):
         '''
