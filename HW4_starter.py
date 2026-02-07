@@ -2,12 +2,12 @@
 # Your name: Sophia Jun
 # Your student id: 6261 2310
 # Your email: sophjun@umich.edu
-# Who or what you worked with on this homework (including generative AI like ChatGPT):
-# If you worked with generative AI also add a statement for how you used it.
+# Who or what you worked with on this homework (including generative AI like ChatGPT): ChatGPT
+# If you worked with generative AI also add a statement for how you used it. I needed some explanation on tuples because this is a new topic for me and I did not know how to use them. I also asked for general guidance on how to solve some of the methods (but asked to guide me through it not give answers)
 # e.g.:
 # Asked ChatGPT for hints on debugging and for suggestions on overall code structure
 #
-# Did your use of GenAI on this assignment align with your goals and guidelines in your Gen AI contract? If not, why?
+# Did your use of GenAI on this assignment align with your goals and guidelines in your Gen AI contract? If not, why? Yes it definitely did because it guided me through code and did not write it for me.
 #
 # --- ARGUMENTS & EXPECTED RETURN VALUES PROVIDED --- #
 # --- SEE INSTRUCTIONS FOR FULL DETAILS ON METHOD IMPLEMENTATION --- #
@@ -154,22 +154,22 @@ class Library:
                 break
         
         if patron is None or book is None:
-            self.transaction_log.append(patron_id, book_id, "checkout", False)
+            self.transaction_log.append((patron_id, book_id, "checkout", False))
             return False
         
         if book.is_checked_out:
-            self.transaction_log.append(patron_id, book_id, "checkout", False)
+            self.transaction_log.append((patron_id, book_id, "checkout", False))
             return False
         
         if len(patron.checked_out_books) >= 3:
-            self.transaction_log.append(patron_id, book_id, "checkout", False)
+            self.transaction_log.append((patron_id, book_id, "checkout", False))
             return False
         
         patron.checked_out_books.append(book)
         book.checkout_history.append(patron)
         book.is_checked_out = True
 
-        self.transaction_log.append(patron_id, book_id, "checkout", True)
+        self.transaction_log.append((patron_id, book_id, "checkout", True))
         return True
 
     def return_book(self, patron_id, book_id):
@@ -198,17 +198,17 @@ class Library:
                 break
 
         if patron is None or book is None:
-            self.transaction_log.append(patron_id, book_id, "return", False)
+            self.transaction_log.append((patron_id, book_id, "return", False))
             return False
         
         if (not book.is_checked_out) or (book not in patron.checked_out_books):
-            self.transaction_log.append(patron_id, book_id, "return", False)
+            self.transaction_log.append((patron_id, book_id, "return", False))
             return False
         
         patron.checked_out_books.remove(book)
         book.is_checked_out = False
 
-        self.transaction_log.append(patron_id, book_id, "return", True)
+        self.transaction_log.append((patron_id, book_id, "return", True))
         return True
 
         
@@ -247,13 +247,32 @@ class Library:
         '''
 
         # TODO (bonus): implement return_all_books() method following the instructions
-        # ==============================
-        # YOUR CODE STARTS HERE
-        # ==============================
-        pass
-        # ==============================
-        # YOUR CODE ENDS HERE
-        # ==============================
+        # check to make sure patron exists
+        patron = None
+        for p in self.patrons:
+            if p.patron_id == patron_id:
+                patron = p
+                break
+
+        if patron is None:
+            return False
+
+        returned_at_least_one = False
+
+        toReturn = []
+        for b in patron.checked_out_books:
+            toReturn.append(b)
+
+        for book in toReturn:
+            if book.is_checked_out and (book in patron.checked_out_books):
+                patron.checked_out_books.remove(book)
+                book.is_checked_out = False
+                self.transaction_log.append((patron_id, book.book_id, "return", True))
+                returned_at_least_one = True
+            else:
+                self.transaction_log.append((patron_id, book.book_id, "return", False))
+
+        return returned_at_least_one
 
 
 class TestAllMethods(unittest.TestCase):
@@ -399,23 +418,23 @@ class TestAllMethods(unittest.TestCase):
 
     # test return_all_books
     # TODO (bonus): Uncomment the following test cases when you are ready to test the return_all_books method
-    # def test_return_all_books(self):
-    #     self.library.checkout_book(1, 101)
-    #     self.library.checkout_book(1, 102)
+    def test_return_all_books(self):
+        self.library.checkout_book(1, 101)
+        self.library.checkout_book(1, 102)
 
-    #     self.assertTrue(self.library.return_all_books(1))
-    #     self.assertEqual(self.patron1.checked_out_books, [])
-    #     self.assertFalse(self.book1.is_checked_out)
-    #     self.assertFalse(self.book2.is_checked_out)
+        self.assertTrue(self.library.return_all_books(1))
+        self.assertEqual(self.patron1.checked_out_books, [])
+        self.assertFalse(self.book1.is_checked_out)
+        self.assertFalse(self.book2.is_checked_out)
 
-    #     self.assertIn((1, 101, "return", True), self.library.transaction_log)
-    #     self.assertIn((1, 102, "return", True), self.library.transaction_log)
+        self.assertIn((1, 101, "return", True), self.library.transaction_log)
+        self.assertIn((1, 102, "return", True), self.library.transaction_log)
 
-    # def test_return_all_books_nonexistent_patron(self):
-    #     self.assertFalse(self.library.return_all_books(999))
+    def test_return_all_books_nonexistent_patron(self):
+        self.assertFalse(self.library.return_all_books(999))
 
-    # def test_return_all_books_patron_has_no_checked_out_books(self):
-    #     self.assertFalse(self.library.return_all_books(1))
+    def test_return_all_books_patron_has_no_checked_out_books(self):
+        self.assertFalse(self.library.return_all_books(1))
 
 
 if __name__ == "__main__":
