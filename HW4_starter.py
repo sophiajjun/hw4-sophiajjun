@@ -357,13 +357,26 @@ class TestAllMethods(unittest.TestCase):
     def test_library_return_book_not_checked_out_by_patron(self):
         # Scenario: The book was not checked out by the patron.
         # TODO: implement test_library_return_book_not_checked_out_by_patron() following the instructions
-        # ==============================
-        # YOUR CODE STARTS HERE
-        # ==============================
-        pass
-        # ==============================
-        # YOUR CODE ENDS HERE
-        # ==============================
+        library = Library("Test Library")
+
+        book = Book(101, "1984", "George")
+        patron1 = Patron(1, "Alice")
+        patron2 = Patron(2, "Bob")
+
+        library.add_book(book)
+        library.add_patron(patron1)
+        library.add_patron(patron2)
+
+        library.checkout_book(2, 101)
+
+        result = library.return_book(1, 101)
+
+        self.assertEqual(result, False)
+
+        self.assertEqual(
+        library.transaction_log[-1],
+        (1, 101, "return", False)
+    )
 
     # test count_successful_checkouts
     def test_count_successful_checkouts(self):
