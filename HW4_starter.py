@@ -1,7 +1,7 @@
 # SI 201 HW4 (Library Checkout System)
-# Your name:
-# Your student id:
-# Your email:
+# Your name: Sophia Jun
+# Your student id: 6261 2310
+# Your email: sophjun@umich.edu
 # Who or what you worked with on this homework (including generative AI like ChatGPT):
 # If you worked with generative AI also add a statement for how you used it.
 # e.g.:
@@ -139,15 +139,38 @@ class Library:
 
         RETURNS: a Boolean value (True or False)
         '''
+        # check to make sure patron exists
+        patron = None
+        for p in self.patrons:
+            if p.patron_id == patron_id:
+                patron = p
+                break
 
-        # TODO: Implement checkout logic following the instructions
-        # ==============================
-        # YOUR CODE STARTS HERE
-        # ==============================
-        pass
-        # ==============================
-        # YOUR CODE ENDS HERE
-        # ==============================
+        # check to make sure book exists
+        book = None
+        for b in self.books:
+            if b.book_id == book_id:
+                book = b
+                break
+        
+        if patron is None or book is None:
+            self.transaction_log.append(patron_id, book_id, "checkout", False)
+            return False
+        
+        if book.is_checked_out:
+            self.transaction_log.append(patron_id, book_id, "checkout", False)
+            return False
+        
+        if len(patron.checked_out_books) >= 3:
+            self.transaction_log.append(patron_id, book_id, "checkout", False)
+            return False
+        
+        patron.checked_out_books.append(book)
+        book.checkout_history.append(patron)
+        book.is_checked_out = True
+
+        self.transaction_log.append(patron_id, book_id, "checkout", True)
+        return True
 
     def return_book(self, patron_id, book_id):
         '''
