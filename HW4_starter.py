@@ -223,13 +223,18 @@ class Library:
             has been successfully checked out
         '''
         # TODO: Implement count_successful_checkouts() following the instructions
-        # ==============================
-        # YOUR CODE STARTS HERE
-        # ==============================
-        pass
-        # ==============================
-        # YOUR CODE ENDS HERE
-        # ==============================
+        final = {}
+
+        for transaction in self.transaction_log:
+            patron_id, book_id, action, success = transaction #unpacking the tuple
+
+            if action == "checkout" and success:
+                if book_id in final:
+                    final[book_id] += 1
+                else:
+                    final[book_id] = 1
+
+        return final
 
     # Extra Credit
     def return_all_books(self, patron_id):
